@@ -1,26 +1,126 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border-color);
+  --color-brand: var(--brand);
+  --color-brand-light: var(--brand-light);
+  --color-brand-dark: var(--brand-dark);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+
+  --color-trust-a: #16a34a;
+  --color-trust-b: #2563eb;
+  --color-trust-c: #f59e0b;
+  --color-trust-d: #ef4444;
+
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+
+  --radius-card: 14px;
+  --shadow-card: var(--card-shadow);
+  --shadow-card-hover: var(--card-shadow-hover);
+
+  --breakpoint-xs: 375px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}
+
+:root {
+  --background: #FAFAFA;
+  --foreground: #0D0D0D;
+  --card: #FFFFFF;
+  --card-foreground: #0D0D0D;
+  --subtle: #F4F4F4;
+  --border-color: #E0E0E0;
+  --brand: #1A7A4A;
+  --brand-light: #E8F5EE;
+  --brand-dark: #145F39;
+  --text-primary: #0D0D0D;
+  --text-secondary: #6B6B6B;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.10);
+  --card-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="dark"] {
+  --background: #0D1117;
+  --foreground: #E6EDF3;
+  --card: #161B22;
+  --card-foreground: #E6EDF3;
+  --subtle: #21262D;
+  --border-color: #30363D;
+  --brand: #2FA065;
+  --brand-light: #0F2A1A;
+  --brand-dark: #3CB574;
+  --text-primary: #E6EDF3;
+  --text-secondary: #8B949E;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.40);
+  --card-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.50);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    --background: #0D1117;
+    --foreground: #E6EDF3;
+    --card: #161B22;
+    --card-foreground: #E6EDF3;
+    --subtle: #21262D;
+    --border-color: #30363D;
+    --brand: #2FA065;
+    --brand-light: #0F2A1A;
+    --brand-dark: #3CB574;
+    --text-primary: #E6EDF3;
+    --text-secondary: #8B949E;
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.40);
+    --card-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.50);
   }
+}
+
+* {
+  border-color: var(--border-color);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Hide scrollbar but keep functionality */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Infinite horizontal scroll animation */
+@keyframes scroll-x {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-x {
+  animation: scroll-x 30s linear infinite;
+}
+
+.animate-scroll-x:hover {
+  animation-play-state: paused;
 }
