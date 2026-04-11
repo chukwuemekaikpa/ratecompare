@@ -54,8 +54,8 @@ export function PhoneMockup({
             "relative bg-card overflow-hidden",
             "border-[3px] border-gray-800 dark:border-gray-600",
             isIphone
-              ? "w-[220px] h-[440px] rounded-[36px]"
-              : "w-[210px] h-[430px] rounded-[28px]",
+              ? "w-[180px] h-[360px] sm:w-[220px] sm:h-[440px] rounded-[30px] sm:rounded-[36px]"
+              : "w-[170px] h-[350px] sm:w-[210px] sm:h-[430px] rounded-[22px] sm:rounded-[28px]",
             "shadow-[0_20px_60px_rgba(0,0,0,0.25)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
           )}
         >
@@ -64,8 +64,8 @@ export function PhoneMockup({
             className={cn(
               "absolute inset-0 pointer-events-none z-20",
               isIphone
-                ? "rounded-[34px]"
-                : "rounded-[26px]",
+                ? "rounded-[28px] sm:rounded-[34px]"
+                : "rounded-[20px] sm:rounded-[26px]",
               "bg-gradient-to-br from-white/10 via-transparent to-transparent"
             )}
           />

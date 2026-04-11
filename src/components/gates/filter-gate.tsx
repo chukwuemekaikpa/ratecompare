@@ -13,11 +13,11 @@ export function FilterGate({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative rounded-[14px] border border-border bg-subtle/50 p-3",
+        "rounded-[14px] border border-border bg-subtle/50 p-3",
         className
       )}
     >
-      <div className="flex flex-wrap gap-2 opacity-40 pointer-events-none select-none">
+      <div className="flex flex-wrap gap-2 opacity-40 pointer-events-none select-none mb-3">
         {["Interest Rate", "Tenor", "Institution Type", "Minimum Amount"].map(
           (filter) => (
             <div
@@ -29,10 +29,10 @@ export function FilterGate({ className }: { className?: string }) {
           )
         )}
       </div>
-      <div className="absolute inset-0 flex items-center justify-center">
+      <div className="flex justify-center">
         <Link
           href="/signup?redirect=/"
-          className="px-4 py-2 rounded-full bg-brand/10 text-brand text-xs font-medium border border-brand/20 backdrop-blur-sm hover:bg-brand/20 transition-colors"
+          className="px-4 py-2 rounded-full bg-brand/10 text-brand text-xs font-medium border border-brand/20 hover:bg-brand/20 transition-colors min-h-[36px] flex items-center"
         >
           Sign up to filter
         </Link>

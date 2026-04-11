@@ -11,11 +11,13 @@ import { getTopProducts, getTotalProductCount } from "@/lib/data";
 import { CATEGORY_LABELS } from "@/types";
 import type { ProductCategory } from "@/types";
 import { LayoutGrid, TableProperties } from "lucide-react";
+import { useAuth } from "@/components/providers/auth-provider";
 
 export function ProductListing() {
   const [activeCategory, setActiveCategory] =
     useState<ProductCategory>("Fixed_Deposit");
   const [showTable, setShowTable] = useState(false);
+  const { user } = useAuth();
 
   const topProducts = getTopProducts(activeCategory, 3);
   const totalCount = getTotalProductCount(activeCategory);
@@ -83,12 +85,26 @@ export function ProductListing() {
 
         <AnimatePresence mode="wait">
           {showTable ? (
-            <ProductTable
+            <motion.div
               key="table"
-              category={activeCategory}
-              onClose={() => setShowTable(false)}
-              className="mb-6"
-            />
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              <ProductTable
+                category={activeCategory}
+                onClose={() => setShowTable(false)}
+                className="mb-6"
+                limit={user ? undefined : 3}
+              />
+              {/* Signup gate for table view too */}
+              <SignupGate
+                totalCount={totalCount}
+                visibleCount={3}
+                category={categoryLabel}
+              />
+            </motion.div>
           ) : (
             <motion.div
               key="cards"

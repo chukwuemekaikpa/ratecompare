@@ -141,18 +141,18 @@ export function HeroSection() {
           </div>
 
           {/* Phone mockups */}
-          <div className="flex items-end gap-4 sm:gap-6">
+          <div className="flex items-end gap-4 sm:gap-6 px-4 py-4" style={{ perspective: "1200px" }}>
             <PhoneMockup
               variant="iphone"
               products={iphoneProducts}
               delay={0.3}
-              className="relative z-10"
+              className="relative z-10 flex-shrink-0"
             />
             <PhoneMockup
               variant="android"
               products={androidProducts}
               delay={0.5}
-              className="relative -mb-8"
+              className="relative -mb-8 flex-shrink-0"
             />
           </div>
         </div>

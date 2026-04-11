@@ -20,6 +20,7 @@ export function ProductCard({
   className,
 }: ProductCardProps) {
   const institution = getInstitutionById(product.institutionId);
+  const applyUrl = product.affiliateLink || institution?.websiteUrl || null;
 
   return (
     <motion.div
@@ -99,6 +100,18 @@ export function ProductCard({
                 </div>
               )}
             </div>
+
+            {/* Apply button */}
+            {applyUrl && (
+              <a
+                href={applyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full text-center px-4 py-2.5 rounded-full bg-brand text-white text-sm font-medium transition-all duration-200 hover:opacity-90 active:scale-[0.98] mb-3 min-h-[44px] leading-[28px]"
+              >
+                Apply Now
+              </a>
+            )}
 
             {/* Last verified */}
             <div className="pt-3 border-t border-border">

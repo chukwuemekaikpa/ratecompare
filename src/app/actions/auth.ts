@@ -43,7 +43,12 @@ export async function signup(formData: FormData): Promise<AuthResult> {
 
     await createSession(user);
     return { success: true };
-  } catch {
+  } catch (err) {
+    console.error("[signup] Error:", err);
+    const message = err instanceof Error ? err.message : "Unknown error";
+    if (message.includes("column") || message.includes("relation") || message.includes("does not exist")) {
+      return { success: false, error: "Database not configured. Please run the migration SQL." };
+    }
     return { success: false, error: "Something went wrong. Please try again." };
   }
 }
@@ -70,7 +75,8 @@ export async function login(formData: FormData): Promise<AuthResult> {
 
     await createSession(user);
     return { success: true };
-  } catch {
+  } catch (err) {
+    console.error("[login] Error:", err);
     return { success: false, error: "Something went wrong. Please try again." };
   }
 }
@@ -80,11 +86,16 @@ export async function logout(): Promise<void> {
 }
 
 export async function adminLogin(formData: FormData): Promise<AuthResult> {
-  const password = formData.get("password") as string;
+  const password = (formData.get("password") as string)?.trim();
 
-  const adminPassword = process.env.ADMIN_PASSWORD || "RateCompare@Admin2026";
+  if (!password) {
+    return { success: false, error: "Password is required" };
+  }
+
+  const adminPassword = (process.env.ADMIN_PASSWORD || "RateCompare@Admin2026").trim();
 
   if (password !== adminPassword) {
+    console.error("[adminLogin] Password mismatch. Input length:", password.length, "Expected length:", adminPassword.length);
     return { success: false, error: "Invalid admin password" };
   }
 

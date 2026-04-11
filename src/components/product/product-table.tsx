@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { cn, formatNGN, formatRate, formatTenorRange, timeAgo } from "@/lib/utils";
+import { cn, formatNGN, formatRate, formatTenorRange } from "@/lib/utils";
 import { ReliabilityBadge } from "@/components/trust/reliability-badge";
 import { getInstitutionById, getProductsByCategory } from "@/lib/data";
 import type { ProductCategory } from "@/types";
@@ -11,10 +11,12 @@ interface ProductTableProps {
   category: ProductCategory;
   onClose: () => void;
   className?: string;
+  limit?: number;
 }
 
-export function ProductTable({ category, onClose, className }: ProductTableProps) {
-  const products = getProductsByCategory(category);
+export function ProductTable({ category, onClose, className, limit }: ProductTableProps) {
+  const allProducts = getProductsByCategory(category);
+  const products = limit ? allProducts.slice(0, limit) : allProducts;
 
   return (
     <motion.div
@@ -67,6 +69,9 @@ export function ProductTable({ category, onClose, className }: ProductTableProps
               <th className="text-center px-3 sm:px-4 py-2.5 font-medium text-text-secondary text-xs">
                 Score
               </th>
+              <th className="text-center px-3 sm:px-4 py-2.5 font-medium text-text-secondary text-xs">
+                Action
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -98,6 +103,21 @@ export function ProductTable({ category, onClose, className }: ProductTableProps
                   </td>
                   <td className="px-3 sm:px-4 py-2.5 text-center">
                     <ReliabilityBadge score={product.reliabilityScore} size="sm" />
+                  </td>
+                  <td className="px-3 sm:px-4 py-2.5 text-center">
+                    {(() => {
+                      const url = product.affiliateLink || institution?.websiteUrl;
+                      return url ? (
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block px-3 py-1.5 rounded-full bg-brand text-white text-xs font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
+                        >
+                          Apply
+                        </a>
+                      ) : null;
+                    })()}
                   </td>
                 </tr>
               );
