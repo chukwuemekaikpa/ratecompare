@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/components/providers/auth-provider";
 
 interface SignupGateProps {
   totalCount: number;
@@ -16,9 +18,10 @@ export function SignupGate({
   category,
   className,
 }: SignupGateProps) {
+  const { user } = useAuth();
   const hiddenCount = totalCount - visibleCount;
 
-  if (hiddenCount <= 0) return null;
+  if (hiddenCount <= 0 || user) return null;
 
   return (
     <motion.div
@@ -32,7 +35,6 @@ export function SignupGate({
         className
       )}
     >
-      {/* Gate content */}
       <div className="relative z-10">
         <p className="text-lg font-semibold text-foreground mb-2">
           + {hiddenCount} more {category.toLowerCase()} products available
@@ -41,14 +43,16 @@ export function SignupGate({
           Sign up for free to see all verified products, compare rates, and find the best deal for you.
         </p>
 
-        {/* Social proof */}
         <p className="text-xs text-text-secondary mb-4">
           847 people compared {category.toLowerCase()} rates this week
         </p>
 
-        <button className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-brand text-white font-medium text-sm transition-all duration-200 hover:opacity-90 active:scale-[0.98] min-h-[44px]">
+        <Link
+          href="/signup?redirect=/"
+          className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-brand text-white font-medium text-sm transition-all duration-200 hover:opacity-90 active:scale-[0.98] min-h-[44px]"
+        >
           Sign Up Free to See All Products
-        </button>
+        </Link>
 
         <p className="text-[11px] text-text-secondary mt-3">
           No credit card required. Free forever.

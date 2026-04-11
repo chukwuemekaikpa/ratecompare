@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/components/providers/theme-provider";
 import { BrandLogo } from "@/components/layout/brand-logo";
@@ -15,7 +15,9 @@ import {
   RefreshCw,
   Sun,
   Moon,
+  LogOut,
 } from "lucide-react";
+import { adminLogout } from "@/app/actions/auth";
 
 const sidebarItems = [
   { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
@@ -33,10 +35,21 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
+
+  // Don't render admin chrome on login page
+  if (pathname === "/admin/login") {
+    return <>{children}</>;
+  }
 
   const toggleTheme = () => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
+  };
+
+  const handleLogout = async () => {
+    await adminLogout();
+    router.push("/admin/login");
   };
 
   return (
@@ -86,6 +99,13 @@ export default function AdminLayout({
           >
             Back to site
           </Link>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 w-full px-3 py-2 rounded-[10px] text-xs text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors"
+          >
+            <LogOut size={14} />
+            Logout
+          </button>
         </div>
       </aside>
 
@@ -94,13 +114,26 @@ export default function AdminLayout({
         <div className="flex items-center gap-2 px-4 h-14">
           <BrandLogo size="sm" href="/admin" showText={false} />
           <span className="text-xs font-medium text-text-secondary">Admin</span>
-          <button
-            onClick={toggleTheme}
-            className="ml-auto p-2 rounded-full hover:bg-subtle transition-colors"
-            aria-label="Toggle theme"
-          >
-            {resolvedTheme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-full hover:bg-subtle transition-colors"
+              aria-label="Toggle theme"
+            >
+              {resolvedTheme === "dark" ? (
+                <Sun size={16} />
+              ) : (
+                <Moon size={16} />
+              )}
+            </button>
+            <button
+              onClick={handleLogout}
+              className="p-2 rounded-full hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-red-500"
+              aria-label="Logout"
+            >
+              <LogOut size={16} />
+            </button>
+          </div>
         </div>
         <div className="flex overflow-x-auto hide-scrollbar px-2 pb-2 gap-1">
           {sidebarItems.map((item) => {

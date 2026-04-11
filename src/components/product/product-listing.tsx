@@ -10,7 +10,7 @@ import { FilterGate } from "@/components/gates/filter-gate";
 import { getTopProducts, getTotalProductCount } from "@/lib/data";
 import { CATEGORY_LABELS } from "@/types";
 import type { ProductCategory } from "@/types";
-import { TableProperties } from "lucide-react";
+import { LayoutGrid, TableProperties } from "lucide-react";
 
 export function ProductListing() {
   const [activeCategory, setActiveCategory] =
@@ -40,14 +40,33 @@ export function ProductListing() {
               reliability
             </p>
           </div>
-          <button
-            onClick={() => setShowTable(!showTable)}
-            className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-[14px] border border-border text-xs font-medium text-text-secondary hover:text-foreground hover:bg-subtle transition-all min-h-[36px]"
-            title="View all in table (Premium)"
-          >
-            <TableProperties size={14} />
-            Table View
-          </button>
+          {/* View toggle - visible on all screen sizes */}
+          <div className="flex items-center gap-1 border border-border rounded-[14px] p-0.5">
+            <button
+              onClick={() => setShowTable(false)}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-[12px] text-xs font-medium transition-all min-h-[32px] ${
+                !showTable
+                  ? "bg-brand text-white"
+                  : "text-text-secondary hover:text-foreground"
+              }`}
+              title="Card view"
+            >
+              <LayoutGrid size={14} />
+              <span className="hidden sm:inline">Cards</span>
+            </button>
+            <button
+              onClick={() => setShowTable(true)}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-[12px] text-xs font-medium transition-all min-h-[32px] ${
+                showTable
+                  ? "bg-brand text-white"
+                  : "text-text-secondary hover:text-foreground"
+              }`}
+              title="Table view"
+            >
+              <TableProperties size={14} />
+              <span className="hidden sm:inline">Table</span>
+            </button>
+          </div>
         </motion.div>
 
         {/* Category tabs */}
@@ -55,7 +74,6 @@ export function ProductListing() {
           activeCategory={activeCategory}
           onCategoryChange={(cat) => {
             setActiveCategory(cat);
-            setShowTable(false);
           }}
           className="mb-4"
         />

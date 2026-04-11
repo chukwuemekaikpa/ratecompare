@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { PhoneMockup } from "./phone-mockup";
 
@@ -103,12 +104,18 @@ export function HeroSection() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start"
             >
-              <button className="inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-brand text-white font-medium text-sm transition-all duration-200 hover:opacity-90 active:scale-[0.98] min-h-[44px]">
+              <Link
+                href="/compare"
+                className="inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-brand text-white font-medium text-sm transition-all duration-200 hover:opacity-90 active:scale-[0.98] min-h-[44px]"
+              >
                 Start Comparing for Free
-              </button>
-              <button className="inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-border text-foreground font-medium text-sm transition-all duration-200 hover:bg-subtle min-h-[44px]">
+              </Link>
+              <Link
+                href="/how-we-score"
+                className="inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-border text-foreground font-medium text-sm transition-all duration-200 hover:bg-subtle min-h-[44px]"
+              >
                 See How We Score
-              </button>
+              </Link>
             </motion.div>
 
             {/* Trust indicators */}

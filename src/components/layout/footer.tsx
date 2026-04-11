@@ -24,7 +24,7 @@ export function Footer() {
             <ul className="space-y-2">
               <li>
                 <Link
-                  href="/compare/loans"
+                  href="/category/loans"
                   className="text-sm text-text-secondary hover:text-foreground transition-colors"
                 >
                   Loans
@@ -32,7 +32,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/compare/savings"
+                  href="/category/savings"
                   className="text-sm text-text-secondary hover:text-foreground transition-colors"
                 >
                   Savings
@@ -40,7 +40,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/compare/fixed-deposits"
+                  href="/category/fixed-deposits"
                   className="text-sm text-text-secondary hover:text-foreground transition-colors"
                 >
                   Fixed Deposits
@@ -48,7 +48,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/compare/investments"
+                  href="/category/investments"
                   className="text-sm text-text-secondary hover:text-foreground transition-colors"
                 >
                   Investments

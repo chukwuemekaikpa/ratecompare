@@ -18,8 +18,9 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
-  const article = getArticleBySlug(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const article = getArticleBySlug(slug);
   if (!article) return { title: "Article Not Found" };
   return {
     title: article.title,
@@ -27,15 +28,14 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
   };
 }
 
-export default function ArticlePage({ params }: { params: { slug: string } }) {
-  const article = getArticleBySlug(params.slug);
+export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const article = getArticleBySlug(slug);
 
   if (!article) {
     notFound();
   }
 
-  // If article has external URL and no content, redirect would happen client-side
-  // But we show a readable page regardless
   const hasContent = article.content && article.content.trim().length > 0;
   const paragraphs = hasContent ? article.content.split("\n\n").filter(Boolean) : [];
 
@@ -50,7 +50,6 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
       <Header />
       <main className="flex-1">
         <article className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-          {/* Back link */}
           <Link
             href="/news"
             className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-foreground transition-colors mb-6"
@@ -59,7 +58,6 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             Back to News
           </Link>
 
-          {/* Article header */}
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-4">
               <span
@@ -89,10 +87,8 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             </div>
           </div>
 
-          {/* Divider */}
           <div className="border-t border-border mb-8" />
 
-          {/* Article body */}
           {hasContent ? (
             <div className="prose-custom">
               {paragraphs.map((paragraph, i) => (
@@ -122,7 +118,6 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             </div>
           )}
 
-          {/* External link if available */}
           {article.externalUrl && hasContent && (
             <div className="mt-8 pt-6 border-t border-border">
               <a

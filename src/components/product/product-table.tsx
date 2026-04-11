@@ -38,30 +38,34 @@ export function ProductTable({ category, onClose, className }: ProductTableProps
         </div>
         <button
           onClick={onClose}
-          className="p-2 rounded-lg hover:bg-card transition-colors text-text-secondary hover:text-foreground"
+          className="p-2 rounded-lg hover:bg-card transition-colors text-text-secondary hover:text-foreground min-h-[36px] min-w-[36px] flex items-center justify-center"
         >
           <X size={16} />
         </button>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm min-w-[700px]">
+      {/* Scrollable table wrapper */}
+      <div className="overflow-x-auto -webkit-overflow-scrolling-touch">
+        <table className="w-full text-sm min-w-[600px]">
           <thead>
             <tr className="border-b border-border bg-subtle/50">
-              <th className="text-left px-4 py-2.5 font-medium text-text-secondary text-xs">
+              <th className="text-left px-3 sm:px-4 py-2.5 font-medium text-text-secondary text-xs sticky left-0 bg-subtle/50 z-10">
                 Institution
               </th>
-              <th className="text-left px-4 py-2.5 font-medium text-text-secondary text-xs">
+              <th className="text-left px-3 sm:px-4 py-2.5 font-medium text-text-secondary text-xs">
                 Product
               </th>
-              <th className="text-right px-4 py-2.5 font-medium text-text-secondary text-xs">
+              <th className="text-right px-3 sm:px-4 py-2.5 font-medium text-text-secondary text-xs">
                 Rate
               </th>
-              <th className="text-left px-4 py-2.5 font-medium text-text-secondary text-xs">
+              <th className="text-left px-3 sm:px-4 py-2.5 font-medium text-text-secondary text-xs">
                 Tenure
               </th>
-              <th className="text-center px-4 py-2.5 font-medium text-text-secondary text-xs">
-                Status
+              <th className="text-right px-3 sm:px-4 py-2.5 font-medium text-text-secondary text-xs">
+                Min Amount
+              </th>
+              <th className="text-center px-3 sm:px-4 py-2.5 font-medium text-text-secondary text-xs">
+                Score
               </th>
             </tr>
           </thead>
@@ -73,42 +77,40 @@ export function ProductTable({ category, onClose, className }: ProductTableProps
                   key={product.id}
                   className="hover:bg-subtle/30 transition-colors"
                 >
-                  <td className="px-4 py-2.5">
-                    <div className="flex items-center gap-2">
-                      <ReliabilityBadge score={product.reliabilityScore} size="sm" />
-                      <span className="text-foreground text-xs font-medium">
-                        {institution?.name || "Unknown"}
-                      </span>
-                    </div>
+                  <td className="px-3 sm:px-4 py-2.5 sticky left-0 bg-card z-10">
+                    <span className="text-foreground text-xs font-medium whitespace-nowrap">
+                      {institution?.name || "Unknown"}
+                    </span>
                   </td>
-                  <td className="px-4 py-2.5 text-foreground text-xs">
+                  <td className="px-3 sm:px-4 py-2.5 text-foreground text-xs whitespace-nowrap">
                     {product.name}
                   </td>
-                  <td className="px-4 py-2.5 text-right">
+                  <td className="px-3 sm:px-4 py-2.5 text-right">
                     <span className="font-semibold text-brand text-xs">
                       {formatRate(product.interestRate)}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-text-secondary text-xs">
+                  <td className="px-3 sm:px-4 py-2.5 text-text-secondary text-xs whitespace-nowrap">
                     {formatTenorRange(product.tenorMin, product.tenorMax)}
                   </td>
-                  <td className="px-4 py-2.5 text-center">
-                    <span
-                      className={cn(
-                        "inline-block px-2 py-0.5 rounded-full text-[10px] font-medium",
-                        product.productActive
-                          ? "bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-400"
-                          : "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400"
-                      )}
-                    >
-                      {product.productActive ? "Active" : "Inactive"}
-                    </span>
+                  <td className="px-3 sm:px-4 py-2.5 text-right text-text-secondary text-xs whitespace-nowrap">
+                    {formatNGN(product.minimumAmount)}
+                  </td>
+                  <td className="px-3 sm:px-4 py-2.5 text-center">
+                    <ReliabilityBadge score={product.reliabilityScore} size="sm" />
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile scroll hint */}
+      <div className="sm:hidden px-4 py-2 bg-subtle/30 border-t border-border">
+        <p className="text-[10px] text-text-secondary text-center">
+          Swipe left to see more columns
+        </p>
       </div>
     </motion.div>
   );
