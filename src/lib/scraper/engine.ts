@@ -7,7 +7,8 @@ import type {
   RateChange,
 } from "./types";
 import { getAllScraperConfigs, getScraperConfig } from "./configs";
-import { allProducts, allInstitutions } from "@/lib/data";
+import { prisma } from "@/lib/db";
+import { allProducts as fallbackProducts, allInstitutions as fallbackInstitutions } from "@/lib/data";
 
 const FETCH_TIMEOUT = 10000; // 10 seconds per request
 const BATCH_SIZE = 5; // parallel requests per batch
@@ -345,16 +346,75 @@ async function scrapeInstitution(config: ScraperConfig): Promise<ScrapeResult> {
 }
 
 /**
+ * Load products from database, falling back to hardcoded data if DB is empty.
+ */
+async function loadProducts(): Promise<{ id: string; institutionId: string; name: string; category: string; interestRate: number; productActive: boolean }[]> {
+  try {
+    const dbProducts = await prisma.product.findMany({
+      where: { productActive: true },
+      select: {
+        id: true,
+        institutionId: true,
+        name: true,
+        category: true,
+        interestRate: true,
+        productActive: true,
+      },
+    });
+
+    if (dbProducts.length > 0) {
+      return dbProducts.map(p => ({
+        ...p,
+        interestRate: Number(p.interestRate),
+      }));
+    }
+  } catch {
+    // Fall through to hardcoded data
+  }
+
+  return fallbackProducts.filter(p => p.productActive).map(p => ({
+    id: p.id,
+    institutionId: p.institutionId,
+    name: p.name,
+    category: p.category,
+    interestRate: p.interestRate,
+    productActive: p.productActive,
+  }));
+}
+
+/**
+ * Load institutions from database, falling back to hardcoded data.
+ */
+async function loadInstitutions(): Promise<{ id: string; name: string }[]> {
+  try {
+    const dbInstitutions = await prisma.institution.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true },
+    });
+
+    if (dbInstitutions.length > 0) {
+      return dbInstitutions;
+    }
+  } catch {
+    // Fall through
+  }
+
+  return fallbackInstitutions.map(i => ({ id: i.id, name: i.name }));
+}
+
+/**
  * Compare scraped rates against existing product data to find changes.
  */
-function findChanges(results: ScrapeResult[]): RateChange[] {
+async function findChanges(results: ScrapeResult[]): Promise<RateChange[]> {
   const changes: RateChange[] = [];
+  const products = await loadProducts();
+  const institutions = await loadInstitutions();
 
   for (const result of results) {
     if (result.status === "unreachable" || result.status === "not_scrapable") continue;
 
     // Get existing products for this institution
-    const existingProducts = allProducts.filter(
+    const existingProducts = products.filter(
       (p) => p.institutionId === result.institutionId && p.productActive
     );
 
@@ -368,7 +428,7 @@ function findChanges(results: ScrapeResult[]): RateChange[] {
         const diff = Math.abs(scrapedRate.rate - product.interestRate);
         if (diff >= 0.1 && diff < 20) {
           // Reasonable change range, not a wild mismatch
-          const inst = allInstitutions.find((i) => i.id === result.institutionId);
+          const inst = institutions.find((i) => i.id === result.institutionId);
           changes.push({
             productId: product.id,
             productName: product.name,
@@ -455,8 +515,8 @@ export async function runScrapeJob(
   // Run the scrape
   const results = await processBatches(allConfigs);
 
-  // Find changes
-  const changes = findChanges(results);
+  // Find changes (compares against DB data)
+  const changes = await findChanges(results);
 
   const completedAt = new Date().toISOString();
 

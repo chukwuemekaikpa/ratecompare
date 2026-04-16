@@ -34,7 +34,43 @@ export async function POST(request: Request) {
       results.push(`role column: ${e instanceof Error ? e.message : "failed"}`);
     }
 
-    // Step 3: Create super admin account
+    // Step 3: Ensure data_refresh_logs table exists
+    try {
+      await prisma.$executeRawUnsafe(`
+        CREATE TABLE IF NOT EXISTS "data_refresh_logs" (
+          "id" TEXT NOT NULL,
+          "triggered_by" TEXT NOT NULL,
+          "status" TEXT NOT NULL DEFAULT 'pending',
+          "changes_found" INTEGER NOT NULL DEFAULT 0,
+          "changes_applied" INTEGER NOT NULL DEFAULT 0,
+          "details" JSONB NOT NULL DEFAULT '{}',
+          "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "completed_at" TIMESTAMP(3),
+          CONSTRAINT "data_refresh_logs_pkey" PRIMARY KEY ("id")
+        );
+      `);
+      results.push("data_refresh_logs table: OK");
+    } catch (e) {
+      results.push(`data_refresh_logs table: ${e instanceof Error ? e.message : "failed"}`);
+    }
+
+    // Step 4: Ensure rate_history table exists
+    try {
+      await prisma.$executeRawUnsafe(`
+        CREATE TABLE IF NOT EXISTS "rate_history" (
+          "id" TEXT NOT NULL,
+          "product_id" TEXT NOT NULL,
+          "interest_rate" DECIMAL(5,2) NOT NULL,
+          "recorded_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "rate_history_pkey" PRIMARY KEY ("id")
+        );
+      `);
+      results.push("rate_history table: OK");
+    } catch (e) {
+      results.push(`rate_history table: ${e instanceof Error ? e.message : "failed"}`);
+    }
+
+    // Step 5: Create super admin account
     const adminEmail = "admin@ratecompare.ng";
     const adminPassword = "RateCompare@Super2026!";
     const adminHash = await bcrypt.hash(adminPassword, 12);

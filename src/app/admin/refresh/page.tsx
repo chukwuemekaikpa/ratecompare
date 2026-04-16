@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   RefreshCw,
@@ -55,12 +55,15 @@ interface ScrapeJobResponse {
 type RefreshStatus = "idle" | "fetching" | "preview" | "applying" | "done" | "error";
 type ViewTab = "changes" | "results";
 
-// Persisted refresh logs (simulated for now, would be from DB)
-const storedLogs = [
-  { id: "log-1", triggeredBy: "admin", status: "completed", changesFound: 8, changesApplied: 6, date: "2026-04-08T14:30:00Z" },
-  { id: "log-2", triggeredBy: "admin", status: "completed", changesFound: 3, changesApplied: 3, date: "2026-04-05T10:15:00Z" },
-  { id: "log-3", triggeredBy: "system", status: "failed", changesFound: 0, changesApplied: 0, date: "2026-04-02T08:00:00Z" },
-];
+interface RefreshLog {
+  id: string;
+  triggeredBy: string;
+  status: string;
+  changesFound: number;
+  changesApplied: number;
+  createdAt: string;
+  completedAt: string | null;
+}
 
 function timeAgo(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -110,6 +113,28 @@ export default function AdminRefreshPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [viewTab, setViewTab] = useState<ViewTab>("changes");
   const [showSiteResults, setShowSiteResults] = useState(false);
+  const [refreshLogs, setRefreshLogs] = useState<RefreshLog[]>([]);
+  const [logsLoading, setLogsLoading] = useState(true);
+
+  // Fetch real refresh logs from database
+  const fetchRefreshLogs = useCallback(async () => {
+    try {
+      setLogsLoading(true);
+      const res = await fetch("/api/admin/refresh-logs");
+      if (res.ok) {
+        const json = await res.json();
+        setRefreshLogs(json.data || []);
+      }
+    } catch {
+      // Silent fail, logs are non-critical
+    } finally {
+      setLogsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchRefreshLogs();
+  }, [fetchRefreshLogs]);
 
   const handleRefresh = useCallback(async () => {
     setStatus("fetching");
@@ -200,17 +225,56 @@ export default function AdminRefreshPage() {
     setChanges((prev) => prev.map((c) => ({ ...c, approved: true })));
   };
 
-  const applyApproved = () => {
-    const approvedCount = changes.filter((c) => c.approved === true).length;
-    if (approvedCount === 0) return;
+  const applyApproved = async () => {
+    const approved = changes.filter((c) => c.approved === true);
+    if (approved.length === 0) return;
 
     setStatus("applying");
 
-    // TODO: When DB is connected, apply changes to database
-    // For now, simulate applying
-    setTimeout(() => {
+    try {
+      const response = await fetch("/api/admin/apply-changes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          changes: approved.map(c => ({
+            productId: c.productId,
+            productName: c.productName,
+            institutionId: c.institutionId,
+            institutionName: c.institutionName,
+            field: c.field,
+            oldValue: c.oldValue,
+            newValue: c.newValue,
+            source: c.source,
+            confidence: c.confidence,
+          })),
+          scrapeStats: {
+            totalInstitutions: jobStats.totalInstitutions,
+            scraped: jobStats.scraped,
+            successful: jobStats.successful,
+            failed: jobStats.failed,
+            unreachable: jobStats.unreachable,
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({ message: "Request failed" }));
+        throw new Error(err.message || `HTTP ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (result.errors?.length > 0) {
+        setErrorMsg(`Applied ${result.applied}/${result.total} changes. Errors: ${result.errors.join(", ")}`);
+      }
+
       setStatus("done");
-    }, 1500);
+      // Refresh the logs to show the new entry
+      fetchRefreshLogs();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Unknown error";
+      setErrorMsg(`Failed to apply changes: ${message}`);
+      setStatus("error");
+    }
   };
 
   const reset = () => {
@@ -656,24 +720,36 @@ export default function AdminRefreshPage() {
               Refresh History
             </h2>
             <div className="bg-card rounded-[14px] shadow-[var(--card-shadow)] border border-border divide-y divide-border">
-              {storedLogs.map((log) => (
-                <div
-                  key={log.id}
-                  className="px-4 py-3 flex items-center justify-between"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      {log.status === "completed"
-                        ? `${log.changesApplied}/${log.changesFound} changes applied`
-                        : "Scrape failed"}
-                    </p>
-                    <p className="text-xs text-text-secondary">
-                      Triggered by {log.triggeredBy} | {timeAgo(log.date)}
-                    </p>
-                  </div>
-                  {statusBadge(log.status)}
+              {logsLoading ? (
+                <div className="px-4 py-6 text-center">
+                  <p className="text-xs text-text-secondary">Loading history...</p>
                 </div>
-              ))}
+              ) : refreshLogs.length === 0 ? (
+                <div className="px-4 py-6 text-center">
+                  <p className="text-xs text-text-secondary">No refresh history yet. Run your first scrape above.</p>
+                </div>
+              ) : (
+                refreshLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="px-4 py-3 flex items-center justify-between"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-foreground">
+                        {log.status === "completed" || log.status === "partial"
+                          ? `${log.changesApplied}/${log.changesFound} changes applied`
+                          : log.status === "applying"
+                          ? "Applying changes..."
+                          : "Refresh " + log.status}
+                      </p>
+                      <p className="text-xs text-text-secondary">
+                        Triggered by {log.triggeredBy} | {timeAgo(log.createdAt)}
+                      </p>
+                    </div>
+                    {statusBadge(log.status)}
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </>
