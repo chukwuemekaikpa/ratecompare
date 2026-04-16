@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- SEC - Securities and Exchange Commission Logo representation -->
+  <circle cx="60" cy="60" r="56" fill="#1B3A5C"/>
+  <circle cx="60" cy="60" r="50" fill="#234B73"/>
+  <circle cx="60" cy="60" r="44" fill="none" stroke="#C0A062" stroke-width="1.5"/>
+  <!-- Balanced scales icon -->
+  <line x1="60" y1="30" x2="60" y2="58" stroke="#C0A062" stroke-width="2"/>
+  <line x1="42" y1="36" x2="78" y2="36" stroke="#C0A062" stroke-width="2"/>
+  <!-- Left scale pan -->
+  <path d="M36 36 L42 36 L46 48 Q42 52 36 52 Q30 52 26 48 Z" fill="none" stroke="#C0A062" stroke-width="1.2"/>
+  <!-- Right scale pan -->
+  <path d="M78 36 L84 36 L88 48 Q84 52 78 52 Q72 52 68 48 Z" fill="none" stroke="#C0A062" stroke-width="1.2"/>
+  <!-- Base -->
+  <rect x="52" y="56" width="16" height="4" rx="2" fill="#C0A062"/>
+  <rect x="48" y="58" width="24" height="3" rx="1.5" fill="#C0A062"/>
+  <!-- SEC Text -->
+  <text x="60" y="80" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="16" fill="#FFFFFF">SEC</text>
+  <text x="60" y="93" text-anchor="middle" font-family="Arial, sans-serif" font-size="5.5" fill="#C0A062" letter-spacing="0.5">SECURITIES &amp; EXCHANGE</text>
+  <text x="60" y="101" text-anchor="middle" font-family="Arial, sans-serif" font-size="5.5" fill="#C0A062" letter-spacing="0.5">COMMISSION</text>
+</svg>

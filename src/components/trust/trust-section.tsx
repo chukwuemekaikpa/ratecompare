@@ -5,36 +5,59 @@ import { ReliabilityBadge } from "./reliability-badge";
 import type { ReliabilityScore } from "@/types";
 import { RELIABILITY_CONFIG } from "@/types";
 
+const verificationSteps = [
+  {
+    step: 1,
+    title: "License check",
+    description: "We confirm the institution holds a valid license from CBN, SEC, or NDIC",
+  },
+  {
+    step: 2,
+    title: "Rate verification",
+    description: "Product rates are cross-referenced against official published data",
+  },
+  {
+    step: 3,
+    title: "Freshness audit",
+    description: "Every listing is checked for recency and flagged if data is stale",
+  },
+  {
+    step: 4,
+    title: "Score assigned",
+    description: "A reliability score from A to D is assigned based on all verification signals",
+  },
+];
+
 const badges: ReliabilityScore[] = ["A", "B", "C", "D"];
 
-const stairColors: Record<ReliabilityScore, { bg: string; border: string; glow: string }> = {
+const scoreColors: Record<ReliabilityScore, { ring: string; bg: string; text: string }> = {
   A: {
+    ring: "ring-green-200 dark:ring-green-800",
     bg: "bg-green-50 dark:bg-green-950/30",
-    border: "border-green-200 dark:border-green-800",
-    glow: "shadow-green-100/50 dark:shadow-green-900/20",
+    text: "text-green-700 dark:text-green-400",
   },
   B: {
+    ring: "ring-blue-200 dark:ring-blue-800",
     bg: "bg-blue-50 dark:bg-blue-950/30",
-    border: "border-blue-200 dark:border-blue-800",
-    glow: "shadow-blue-100/50 dark:shadow-blue-900/20",
+    text: "text-blue-700 dark:text-blue-400",
   },
   C: {
+    ring: "ring-amber-200 dark:ring-amber-800",
     bg: "bg-amber-50 dark:bg-amber-950/30",
-    border: "border-amber-200 dark:border-amber-800",
-    glow: "shadow-amber-100/50 dark:shadow-amber-900/20",
+    text: "text-amber-700 dark:text-amber-400",
   },
   D: {
+    ring: "ring-red-200 dark:ring-red-800",
     bg: "bg-red-50 dark:bg-red-950/30",
-    border: "border-red-200 dark:border-red-800",
-    glow: "shadow-red-100/50 dark:shadow-red-900/20",
+    text: "text-red-700 dark:text-red-400",
   },
 };
 
 const regulators = [
-  { name: "CBN", label: "Central Bank of Nigeria" },
-  { name: "SEC", label: "Securities & Exchange Commission" },
-  { name: "NDIC", label: "Nigeria Deposit Insurance Corp" },
-  { name: "FCCPC", label: "Federal Competition & Consumer Protection" },
+  { name: "CBN", label: "Central Bank of Nigeria", logo: "/regulators/cbn.svg" },
+  { name: "SEC", label: "Securities & Exchange Commission", logo: "/regulators/sec.svg" },
+  { name: "NDIC", label: "Nigeria Deposit Insurance Corp", logo: "/regulators/ndic.svg" },
+  { name: "FCCPC", label: "Federal Competition & Consumer Protection", logo: "/regulators/fccpc.svg" },
 ];
 
 export function TrustSection() {
@@ -46,7 +69,7 @@ export function TrustSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-10"
+          className="text-center mb-12"
         >
           <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3">
             Every listing is verified
@@ -57,37 +80,37 @@ export function TrustSection() {
           </p>
         </motion.div>
 
-        {/* Staircase hierarchy */}
-        <div className="max-w-3xl mx-auto mb-12">
-          <div className="flex flex-col items-start gap-3">
-            {badges.map((score, i) => {
-              const config = RELIABILITY_CONFIG[score];
-              const colors = stairColors[score];
-              const widthPercent = 100 - i * 15;
-
+        {/* Verification steps flow */}
+        <div className="max-w-xl mx-auto mb-14">
+          <div className="relative">
+            {verificationSteps.map((step, i) => {
+              const isLast = i === verificationSteps.length - 1;
               return (
                 <motion.div
-                  key={score}
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  key={step.step}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: i * 0.12 }}
-                  whileHover={{ scale: 1.02, x: 4 }}
-                  className={`
-                    flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3 sm:py-4 rounded-[14px]
-                    border ${colors.border} ${colors.bg}
-                    shadow-md ${colors.glow}
-                    transition-all duration-300 cursor-default
-                  `}
-                  style={{ width: `${widthPercent}%`, minWidth: "280px" }}
+                  className="relative flex gap-4 pb-8 last:pb-0"
                 >
-                  <ReliabilityBadge score={score} size="md" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm sm:text-base font-semibold text-foreground">
-                      {config.label}
-                    </p>
-                    <p className="text-xs text-text-secondary leading-relaxed truncate sm:whitespace-normal">
-                      {config.description}
+                  {/* Step indicator + connecting line */}
+                  <div className="flex flex-col items-center">
+                    <div className="relative z-10 w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center text-sm font-semibold shadow-md flex-shrink-0">
+                      {step.step}
+                    </div>
+                    {!isLast && (
+                      <div className="w-0.5 flex-1 bg-brand/20 mt-1" />
+                    )}
+                  </div>
+
+                  {/* Step content */}
+                  <div className="pt-1 pb-2 min-w-0">
+                    <h3 className="text-sm sm:text-base font-semibold text-foreground mb-0.5">
+                      {step.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                      {step.description}
                     </p>
                   </div>
                 </motion.div>
@@ -95,6 +118,47 @@ export function TrustSection() {
             })}
           </div>
         </div>
+
+        {/* Reliability score cards */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="mb-14"
+        >
+          <p className="text-center text-xs text-text-secondary uppercase tracking-wider mb-5 font-medium">
+            What the scores mean
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto">
+            {badges.map((score, i) => {
+              const config = RELIABILITY_CONFIG[score];
+              const colors = scoreColors[score];
+              return (
+                <motion.div
+                  key={score}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.3, delay: 0.3 + i * 0.08 }}
+                  className={`
+                    flex flex-col items-center text-center p-4 rounded-[14px]
+                    ${colors.bg} ring-1 ${colors.ring}
+                    transition-all duration-300
+                  `}
+                >
+                  <ReliabilityBadge score={score} size="md" />
+                  <p className={`text-sm font-semibold mt-2 ${colors.text}`}>
+                    {config.label}
+                  </p>
+                  <p className="text-[11px] text-text-secondary leading-snug mt-1">
+                    {config.description}
+                  </p>
+                </motion.div>
+              );
+            })}
+          </div>
+        </motion.div>
 
         {/* Regulator logos - infinite scroll */}
         <motion.div
@@ -104,7 +168,7 @@ export function TrustSection() {
           transition={{ duration: 0.5, delay: 0.3 }}
           className="overflow-hidden"
         >
-          <p className="text-center text-xs text-text-secondary uppercase tracking-wider mb-4 font-medium">
+          <p className="text-center text-xs text-text-secondary uppercase tracking-wider mb-5 font-medium">
             Verified against regulatory databases
           </p>
           <div className="relative">
@@ -117,12 +181,17 @@ export function TrustSection() {
               {[...regulators, ...regulators, ...regulators, ...regulators].map((reg, i) => (
                 <div
                   key={`${reg.name}-${i}`}
-                  className="flex-shrink-0 mx-6 sm:mx-8 flex items-center gap-2"
+                  className="flex-shrink-0 mx-6 sm:mx-8 flex items-center gap-2.5"
                 >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-card border border-border shadow-sm flex items-center justify-center">
-                    <span className="text-xs sm:text-sm font-bold text-brand">
-                      {reg.name}
-                    </span>
+                  <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-card border border-border shadow-sm flex items-center justify-center overflow-hidden p-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={reg.logo}
+                      alt={reg.label}
+                      width={40}
+                      height={40}
+                      className="w-full h-full object-contain rounded-full"
+                    />
                   </div>
                   <span className="text-xs text-text-secondary font-medium hidden sm:block whitespace-nowrap">
                     {reg.label}

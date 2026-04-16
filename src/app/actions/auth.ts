@@ -47,7 +47,13 @@ export async function signup(formData: FormData): Promise<AuthResult> {
     console.error("[signup] Error:", err);
     const message = err instanceof Error ? err.message : "Unknown error";
     if (message.includes("column") || message.includes("relation") || message.includes("does not exist")) {
-      return { success: false, error: "Database not configured. Please run the migration SQL." };
+      return { success: false, error: "Database schema needs updating. Please contact support or run the setup endpoint." };
+    }
+    if (message.includes("connect") || message.includes("ECONNREFUSED") || message.includes("timeout")) {
+      return { success: false, error: "Unable to reach the database. Please try again in a moment." };
+    }
+    if (message.includes("unique") || message.includes("duplicate")) {
+      return { success: false, error: "An account with this email already exists." };
     }
     return { success: false, error: "Something went wrong. Please try again." };
   }
@@ -77,6 +83,13 @@ export async function login(formData: FormData): Promise<AuthResult> {
     return { success: true };
   } catch (err) {
     console.error("[login] Error:", err);
+    const message = err instanceof Error ? err.message : "Unknown error";
+    if (message.includes("column") || message.includes("relation") || message.includes("does not exist")) {
+      return { success: false, error: "Database schema needs updating. Please contact support." };
+    }
+    if (message.includes("connect") || message.includes("ECONNREFUSED") || message.includes("timeout")) {
+      return { success: false, error: "Unable to reach the database. Please try again in a moment." };
+    }
     return { success: false, error: "Something went wrong. Please try again." };
   }
 }

@@ -37,7 +37,12 @@ export async function middleware(request: NextRequest) {
     // Allow access to admin login page
     if (pathname === "/admin/login") {
       const session = await verifyTokenFromCookie(request, "rc_admin_session");
-      if (session && session.role === "admin") {
+      if (session && (session.role === "admin" || session.role === "super_admin")) {
+        return NextResponse.redirect(new URL("/admin", request.url));
+      }
+      // Also check user session for super_admin role
+      const userSession = await verifyTokenFromCookie(request, "rc_session");
+      if (userSession && userSession.role === "super_admin") {
         return NextResponse.redirect(new URL("/admin", request.url));
       }
       return NextResponse.next();
@@ -45,10 +50,15 @@ export async function middleware(request: NextRequest) {
 
     // Protect all other admin routes
     const session = await verifyTokenFromCookie(request, "rc_admin_session");
-    if (!session || session.role !== "admin") {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+    if (session && (session.role === "admin" || session.role === "super_admin")) {
+      return NextResponse.next();
     }
-    return NextResponse.next();
+    // Also check user session for super_admin role
+    const userSession = await verifyTokenFromCookie(request, "rc_session");
+    if (userSession && userSession.role === "super_admin") {
+      return NextResponse.next();
+    }
+    return NextResponse.redirect(new URL("/admin/login", request.url));
   }
 
   // Check if user is trying to access auth pages while logged in

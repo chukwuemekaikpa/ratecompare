@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- CBN - Central Bank of Nigeria Logo representation -->
+  <!-- Green shield with CBN text -->
+  <circle cx="60" cy="60" r="56" fill="#0A5C36"/>
+  <circle cx="60" cy="60" r="50" fill="#0D7A47"/>
+  <circle cx="60" cy="60" r="44" fill="none" stroke="#FFD700" stroke-width="1.5"/>
+  <!-- Inner design -->
+  <path d="M60 22 L60 28" stroke="#FFD700" stroke-width="2"/>
+  <path d="M60 92 L60 98" stroke="#FFD700" stroke-width="2"/>
+  <path d="M22 60 L28 60" stroke="#FFD700" stroke-width="2"/>
+  <path d="M92 60 L98 60" stroke="#FFD700" stroke-width="2"/>
+  <!-- Central emblem circle -->
+  <circle cx="60" cy="46" r="14" fill="none" stroke="#FFD700" stroke-width="1.5"/>
+  <!-- Stylized eagle/coat of arms shape -->
+  <path d="M52 42 Q56 34 60 38 Q64 34 68 42 Q72 46 68 50 Q64 54 60 50 Q56 54 52 50 Q48 46 52 42Z" fill="#FFD700" opacity="0.9"/>
+  <!-- CBN Text -->
+  <text x="60" y="74" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="16" fill="#FFFFFF">CBN</text>
+  <text x="60" y="88" text-anchor="middle" font-family="Arial, sans-serif" font-size="6" fill="#FFD700" letter-spacing="1">CENTRAL BANK</text>
+  <text x="60" y="96" text-anchor="middle" font-family="Arial, sans-serif" font-size="6" fill="#FFD700" letter-spacing="1">OF NIGERIA</text>
+</svg>

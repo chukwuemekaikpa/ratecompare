@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- FCCPC - Federal Competition and Consumer Protection Commission Logo representation -->
+  <circle cx="60" cy="60" r="56" fill="#2C1B5E"/>
+  <circle cx="60" cy="60" r="50" fill="#3A2578"/>
+  <circle cx="60" cy="60" r="44" fill="none" stroke="#E8B931" stroke-width="1.5"/>
+  <!-- People/consumer protection icon -->
+  <!-- Center person -->
+  <circle cx="60" cy="36" r="6" fill="none" stroke="#E8B931" stroke-width="1.5"/>
+  <path d="M48 56 Q48 46 60 44 Q72 46 72 56" fill="none" stroke="#E8B931" stroke-width="1.5"/>
+  <!-- Protective arc/umbrella -->
+  <path d="M38 50 Q60 30 82 50" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <line x1="60" y1="30" x2="60" y2="26" stroke="#FFFFFF" stroke-width="1.5"/>
+  <!-- FCCPC Text -->
+  <text x="60" y="76" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="13" fill="#FFFFFF">FCCPC</text>
+  <text x="60" y="88" text-anchor="middle" font-family="Arial, sans-serif" font-size="4.5" fill="#E8B931" letter-spacing="0.3">FEDERAL COMPETITION &amp;</text>
+  <text x="60" y="95" text-anchor="middle" font-family="Arial, sans-serif" font-size="4.5" fill="#E8B931" letter-spacing="0.3">CONSUMER PROTECTION</text>
+  <text x="60" y="102" text-anchor="middle" font-family="Arial, sans-serif" font-size="4.5" fill="#E8B931" letter-spacing="0.3">COMMISSION</text>
+</svg>
